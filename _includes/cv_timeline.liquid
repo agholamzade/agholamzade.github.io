@@ -1,0 +1,82 @@
+{% comment %}
+  Renders _data/cv.yml as a simple year-column timeline.
+  Site-specific include (not owned by any al-folio gem), used by _pages/cv.md.
+{% endcomment %}
+{% assign cv = site.data.cv.cv %}
+{% if cv and cv.sections %}
+  <div class="cv-timeline">
+    {% for section in cv.sections %}
+      {% assign section_title = section[0] %}
+      {% assign entries = section[1] %}
+      <section class="cv-section" id="{{ section_title | slugify }}">
+        <h2 class="cv-section-title">{{ section_title }}</h2>
+        <ul class="cv-entries">
+          {% for e in entries %}
+            {% if e.label %}
+              <li class="cv-entry cv-entry-oneline">
+                <div class="cv-date">{{ e.label }}</div>
+                <div class="cv-body">{{ e.details | markdownify | remove: '<p>' | remove: '</p>' }}</div>
+              </li>
+            {% else %}
+              {%- capture start_date -%}{{ e.start_date }}{%- endcapture -%}
+              {%- capture end_date -%}{{ e.end_date }}{%- endcapture -%}
+              {%- capture point_date -%}{{ e.date }}{%- endcapture -%}
+              {%- assign start_year = start_date | strip | split: '-' | first -%}
+              {%- assign end_year = end_date | strip | split: '-' | first -%}
+              {%- assign point_year = point_date | strip | split: '-' | first -%}
+              {%- if start_year != blank -%}
+                {%- if end_year == blank -%}{%- assign end_year = 'present' -%}{%- endif -%}
+                {%- if end_year == start_year -%}
+                  {%- assign date_label = start_year -%}
+                {%- else -%}
+                  {%- assign date_label = start_year | append: ' – ' | append: end_year -%}
+                {%- endif -%}
+              {%- else -%}
+                {%- assign date_label = point_year -%}
+              {%- endif -%}
+              {%- assign entry_title = e.position | default: e.degree | default: e.name | default: e.title -%}
+              {%- assign entry_subtitle = e.company | default: e.institution | default: e.journal | default: e.publisher | default: e.awarder -%}
+              <li class="cv-entry">
+                <div class="cv-date">{{ date_label }}</div>
+                <div class="cv-body">
+                  <div class="cv-title">
+                    {%- if e.url -%}
+                      <a href="{{ e.url }}">{{ entry_title }}</a>
+                    {%- else -%}
+                      {{ entry_title }}
+                    {%- endif -%}
+                  </div>
+                  {% if e.authors %}
+                    <div class="cv-authors">{{ e.authors | join: ', ' | markdownify | remove: '<p>' | remove: '</p>' }}</div>
+                  {% endif %}
+                  {% if entry_subtitle or e.location %}
+                    <div class="cv-subtitle">
+                      {%- if entry_subtitle -%}<span class="cv-org">{{ entry_subtitle }}</span>{%- endif -%}
+                      {%- if entry_subtitle and e.location %} · {% endif -%}
+                      {%- if e.location -%}<span class="cv-location">{{ e.location }}</span>{%- endif -%}
+                    </div>
+                  {% endif %}
+                  {% if e.area %}
+                    <div class="cv-area">{{ e.area }}</div>
+                  {% endif %}
+                  {% if e.summary %}
+                    <div class="cv-summary">{{ e.summary | markdownify | remove: '<p>' | remove: '</p>' }}</div>
+                  {% endif %}
+                  {% if e.highlights %}
+                    <ul class="cv-highlights">
+                      {% for item in e.highlights %}
+                        <li>{{ item | markdownify | remove: '<p>' | remove: '</p>' }}</li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </div>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No CV data found in <code>_data/cv.yml</code>.</p>
+{% endif %}
