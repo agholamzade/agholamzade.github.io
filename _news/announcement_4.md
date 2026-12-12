@@ -5,5 +5,4 @@ inline: true
 related_posts: false
 ---
 
-
-Selected to attend the <a href="https://humanaligned.ai">Human-Aligned AI Summer School (HAAISS) 2024</a> in Prague.
+Selected to attend the [Human-Aligned AI Summer School (HAAISS) 2024](https://humanaligned.ai) in Prague.

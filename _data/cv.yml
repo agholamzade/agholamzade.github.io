@@ -1,109 +1,186 @@
-- title: General Information
-  type: map
-  contents:
-    - name: Full Name
-      value: Ali Gholamzadeh
+# CV data (RenderCV-style YAML), rendered on /cv/ by _includes/cv_timeline.liquid.
+# Sections appear in the order they are listed here.
+#
+# Supported entry fields:
+#   title line ....... position | degree | name | title
+#   subtitle line .... company | institution | journal | publisher | awarder
+#   area ............. extra italic line (e.g. graduate school)
+#   authors .......... list of authors (Markdown, e.g. "**A. Gholamzadeh**")
+#   location, url, summary (Markdown), highlights (list of Markdown strings)
+#   dates ............ start_date + end_date (use "present" for ongoing), or a single `date`
+#   label + details .. one-line entries (used for Skills)
+cv:
+  name: Ali Gholamzadeh
+  label: Ph.D. Student
+  location: Tübingen, Germany
+  email: ali.gholamzadeh@tuebingen.mpg.de
+  website: https://agholamzade.github.io
+  social_networks:
+    - network: GitHub
+      username: agholamzade
 
-- title: Education
-  type: time_table
-  contents:
-    - title: Ph.D in Computational Neuroscience
-      institution: MPI for Biological Cybernetics
-      location: Tübingen, Germany
-      year: 2024 - present
-    - title: M.Sc in Neural Information Processing
-      institution: Universität Tübingen, MPI for Biological Cybernetics
-      location: Tübingen, Germany
-      year: 2022 - 2024
+  sections:
+    Education:
+      - degree: Ph.D. in Computational Neuroscience
+        institution: Max Planck Institute for Biological Cybernetics
+        area: Graduate Training Centre of Neuroscience, University of Tübingen
+        location: Tübingen, Germany
+        start_date: 2024
+        end_date: present
+        highlights:
+          - "Thesis: *Computational Models of Continual Skill Learning in Machines and Humans*"
+          - "Advisors: Peter Dayan, Noor Sajid"
 
-    - title: B.Sc in  Computer Science
-      institution: Sharif University of Technology
-      location: Tehran, Iran
-      year: 2018 - 2022
+      - degree: M.Sc. in Neural Information Processing
+        institution: University of Tübingen
+        location: Tübingen, Germany
+        start_date: 2022
+        end_date: 2024
+        highlights:
+          - "Thesis: *Aligning Models Using Optimal Transport*"
+          - "Advisors: Peter Dayan, Noor Sajid"
 
-    - title: B.Sc in Chemical Engineering
-      institution: Sharif University of Technology
-      location: Tehran, Iran
-      year: 2016 - 2022
+      - degree: B.Sc. in Computer Science
+        institution: Sharif University of Technology
+        location: Tehran, Iran
+        start_date: 2018
+        end_date: 2022
 
-- title: Experience
-  type: time_table
-  contents:
-    - title: Decisons via Optimal Transport
-      institution: MPI for Biological Cybernetics, Dr. Noor Sajid and Prof. Peter Dayan
-      location: Tübingen, Germany
-      year: 2024 
+      - degree: B.Sc. in Chemical Engineering
+        institution: Sharif University of Technology
+        location: Tehran, Iran
+        start_date: 2016
+        end_date: 2022
 
-    - title: Measure of Meta-Cognitive Sensitivity in Value-Based Decision-Making
-      institution: MPI for Biological Cybernetics, Dr. Sara Ershadmanesh and Prof. Peter Dayan
-      location: Tübingen, Germany
-      year: 2022 - 2024
+    Research Experience:
+      - position: Doctoral Researcher
+        company: Max Planck Institute for Biological Cybernetics
+        location: Tübingen, Germany
+        start_date: 2024
+        end_date: present
+        summary: Studying how artificial agents and humans continually acquire, reuse, and retain a growing library of compositional skills, using hierarchical RL models and human behavioral experiments.
 
-    - title: Evaluating Learning Objectives in Visual Perceptual Learning Using Deep Neural Networks
-      institution: Université de Montréal, Prof. Shahab Bakhtiari
-      location: Montréal, Canada
-      year: 2023 - 2024
+      - position: Lab Rotation
+        company: University of Montreal
+        location: Montreal, Canada
+        date: 2024
+        summary: "*Learning Objectives in Visual Perceptual Learning Using Deep Neural Networks*"
+        highlights:
+          - "Supervisor: Shahab Bakhtiari"
 
-    - title: Rate-Distortion Theory in Reinforcement Learning
-      institution: University of Tübingen, Prof. Charley Wu
-      location: Tübingen, Germany
-      year: 2023
-    
-    - title: Data Engineer
-      institution: Hesaba, Data science Technologies Company
-      location: Tehran, Iran
-      year: 2020 - 2022
-      description: 
-        - Developing streaming pipelines for storing real-time data in databases and object stores.
+      - position: Lab Rotation
+        company: University of Tübingen
+        location: Tübingen, Germany
+        date: 2023
+        summary: "*Rate–Distortion Theory in Reinforcement Learning*"
+        highlights:
+          - "Supervisors: Mani Hamidi, Charley Wu"
 
-- title: Teaching Assistantship
-  type: time_table
-  contents:
-    - title: Systems Vision Science Summer School 
-      institution: Max Planck Institute for Biological Cybernetics
-      location: Tübingen, Germany
-      year: 2024
+      - position: Research Student
+        company: Max Planck Institute for Biological Cybernetics
+        location: Tübingen, Germany
+        start_date: 2022
+        end_date: 2024
+        summary: "*Measuring Metacognitive Efficiency in Learned Value-Based Choice*"
+        highlights:
+          - "Supervisors: Sara Ershadmanesh, Peter Dayan"
 
-    - title: Fundamentals of Genetics
-      institution: Sharif University of Technology, Prof. Shohreh Mashayekhan
-      location: Tehran, Iran
-      year: 2021
+      - position: Data Engineer
+        company: Hesaba (data science company)
+        location: Tehran, Iran
+        start_date: 2020
+        end_date: 2022
+        summary: Built real-time streaming pipelines to databases and object storage, and designed scalable storage for high-throughput geospatial data for analysis.
 
-    - title: Introduction to Programming
-      institution: Sharif University of Technology, Alirza Kadivar
-      location: Tehran, Iran
-      year: 2020
+      - position: Research Assistant
+        company: Sharif University of Technology
+        location: Tehran, Iran
+        date: 2019
+        summary: "*Effects of Neurodegenerative Diseases on Inhibitory Sensory Circuits*"
+        highlights:
+          - "Supervisor: Hamid K. Aghajan"
 
+    Publications:
+      - title: Metacognitive efficiency in learned value-based choice
+        authors:
+          - S. Ershadmanesh
+          - "**A. Gholamzadeh**"
+          - K. Desender
+          - P. Dayan
+        journal: PLOS Computational Biology, 22(3), e1014108
+        date: 2026
+        url: https://doi.org/10.1371/journal.pcbi.1014108
 
+      - title: Model alignment using inter-modal bridges
+        authors:
+          - "**A. Gholamzadeh**"
+          - N. Sajid
+        journal: Second Workshop on Representational Alignment at ICLR 2025
+        date: 2025
+        url: https://openreview.net/forum?id=qmlux3URcd
 
-- title: Honors and Awards
-  type: time_table
-  contents:
-    - year: 2024
-      items: 
-        - Awarded one-year PhD funding by <a href="https://imprs-mmfd.tuebingen.mpg.de/"> IMPRS-MMFD program </a>. 
-    - year: 2024
-      items: 
-        - Awarded <a href="https://www.mitacs.ca/our-programs/globalink-research-award-students-postdocs/">Mitacs Globalink Research Award (GRA)</a> for the lab rotation at UdeM.
-    - year: 2022
-      items: 
-        - Selected as a member of the International Max Planck Research School for the Mechanisms of Mental Function and Dysfunction (5-year MSc/Ph.D. program).
-    - year: 2019
-      items: 
-        - 3rd place of First National EEG Data Analysis Competition with Clinical Applications organized by Iran’s National Brain Mapping Lab(NBML)
+    Technical Skills:
+      - label: Programming
+        details: Java, Scala, Python, JAX, PyTorch
+      - label: RL
+        details: Deep RL, hierarchical, goal-conditioned, and continual RL, MCTS
+      - label: Probabilistic
+        details: Bayesian nonparametrics, variational inference, MCMC, optimal transport
+      - label: Infrastructure
+        details: Linux, Git, SLURM/HPC clusters, multi-GPU training, Weights & Biases
 
+    Awards and Achievements:
+      - name: Talent Bursary to attend the Upper Bound conference
+        awarder: Amii, Edmonton, Canada
+        date: 2025
+      - name: One-year Ph.D. Fellowship
+        awarder: IMPRS-MMFD
+        url: https://imprs-mmfd.tuebingen.mpg.de/
+        date: 2024
+      - name: Mitacs Globalink Research Award
+        awarder: Mitacs
+        url: https://www.mitacs.ca/our-programs/globalink-research-award-students-postdocs/
+        date: 2023
+      - name: IMPRS M.Sc. Scholarship
+        awarder: IMPRS-MMFD
+        start_date: 2022
+        end_date: 2024
 
-- title: Services
-  type: time_table
-  contents:
-    - year: 2024
-      items: 
-        - Part of organizing team for <a href="https://summerschool.lizhaoping.org/">the Systems Vision Science Summer School & Symposium 2024 </a>
-    - year: 2021
-      items: 
-        - Director of Sharif Brain and Mind Webinar
-    - year: 2019 - 2020
-      items: 
-        -  Membership in the central council of Sharif Cognitive Sciences Community, Shenasa.
+    Teaching Assistantships:
+      - name: Systems Vision Science Summer School
+        institution: Max Planck Institute for Biological Cybernetics
+        url: https://summerschool.lizhaoping.org/
+        date: 2024
+        highlights:
+          - "Instructor: Li Zhaoping"
+      - name: Introduction to Genetics
+        institution: Sharif University of Technology
+        start_date: 2020
+        end_date: 2021
+        highlights:
+          - "Instructor: Shohreh Mashayekhan"
+      - name: Introduction to Programming (Python)
+        institution: Sharif University of Technology
+        start_date: 2019
+        end_date: 2020
+        highlights:
+          - "Instructor: Alireza Kadivar"
+      - name: Introduction to Bioinformatics
+        institution: Sharif University of Technology
+        start_date: 2019
+        end_date: 2020
+        highlights:
+          - "Instructor: Ali Sharifi-Zarchi"
 
-
+    Service:
+      - name: Organizer, Tübingen Reinforcement Learning and Decision Making (RLDM) Seminar
+        date: 2025
+      - name: Organizer, Systems Vision Science Summer Symposium
+        date: 2024
+      - name: Director, Sharif Brain and Mind Webinar
+        date: 2021
+      - name: Central Council Member, Sharif Cognitive Sciences Community (Shenasa)
+        start_date: 2019
+        end_date: 2021
+      - name: Executive Team Member, International Collegiate Programming Contest (ICPC)
+        date: 2018

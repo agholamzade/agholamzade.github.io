@@ -1,15 +1,9 @@
 ---
 layout: page
+title: Page moved
 permalink: /projects/
-title: projects
-description: 
-nav: true
-nav_order: 2
+redirect: /publications/
+sitemap: false
 ---
 
-<!-- _pages/publications.md -->
-<div class="publications">
-
-{% bibliography %}
-
-</div>
+This page has moved to [publications]({{ '/publications/' | relative_url }}). You will be redirected in a few seconds.
