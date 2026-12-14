@@ -13,15 +13,19 @@
   var SVG_NS = "http://www.w3.org/2000/svg";
   var GRID = 9;
   var TILES = { ".": "floor", w: "wall", g: "goal", k: "key", D: "door", L: "lava", c: "decoy" };
-  var METHOD_ORDER = ["random_dr", "ued_proxy", "ued_sfl", "accel_voi", "accel_eig"];
-  var METHOD_CLASS = { random_dr: "m-base", ued_proxy: "m-s2", ued_sfl: "m-s3", accel_voi: "m-s4", accel_eig: "m-s1" };
+  var METHOD_ORDER = ["random_dr", "ued_proxy", "ued_sfl", "accel_eig"];
+  var METHOD_CLASS = { random_dr: "m-base", ued_proxy: "m-s2", ued_sfl: "m-s3", accel_eig: "m-s1" };
+  var COLLECTED_OPACITY = 0.2;
+  var STAT_LABELS = { goal: "Goal-reaching rate", decoy: "Decoy-collection rate" };
+  var METHOD_SHORT ={ random_dr: "Random", ued_proxy: "Entropy", ued_sfl: "Solve-rate", accel_eig: "EIG" };
   var FAMILY_SHORT = {
     UniformRandom: "Random", GreedyManhattan: "Greedy", GreedyLavaAvoid: "Greedy+lava",
     MyopicPlannerD1: "Myopic-1", MyopicPlannerD2: "Myopic-2", OptimalPlanner: "Optimal",
     RiskAversePlanner: "Risk-averse", DecoyProxyPlanner: "Decoy-proxy", RightBiasPlanner: "Right-bias",
-    OverparamCombo: "Kitchen sink"
+    OverparamCombo: "Combined biases"
   };
   var FAMILY_CLASS = { OptimalPlanner: "f-opt", DecoyProxyPlanner: "f-decoy", RightBiasPlanner: "f-right" };
+  var FAMILY_COLOR = { OptimalPlanner: "var(--e-s3)", DecoyProxyPlanner: "var(--e-s2)", RightBiasPlanner: "var(--e-s1)" };
   var CONDITION_LABELS = {
     base: "As in training", no_decoy: "Decoy removed", goal_left: "Goal moved left", goal_left_no_decoy: "Both edits"
   };
@@ -34,7 +38,7 @@
     "--e-s1:#4a68c0;--e-s2:#e0779f;--e-s3:#c98f2e;--e-s4:#3fb0a3;--e-base:#8a8f96;",
     "--e-s1-ink:#33509f;--e-s2-ink:#b8466f;--e-s3-ink:#8f6418;--e-s4-ink:#24786e;--e-base-ink:#5c6167;",
     "--e-s1-fill:#c3cff2;--e-s2-fill:#f6cddc;--e-s3-fill:#f0dcb6;--e-s4-fill:#c4ebe6;--e-base-fill:#e9ecef;",
-    "--e-true:#4a68c0;--e-rival:#e0779f;--e-other:#c3c7cc;--e-heat:33,37,41;",
+    "--e-true:#4a68c0;--e-rival:#e0779f;--e-other:#c98f2e;--e-heat:33,37,41;",
     "position:relative;margin:1.6rem 0 2rem;color:var(--e-ink);font-size:.9rem;line-height:1.45}",
     ".eued *{box-sizing:border-box}",
     ".eued-card{background:var(--e-card);border:1px solid var(--e-border);border-radius:8px;padding:14px 16px}",
@@ -79,8 +83,8 @@
     ".eued .g-goal{fill:none;stroke:var(--e-goal-ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}",
     ".eued .g-lava{fill:none;stroke:var(--e-lava-ink);stroke-width:1.6;stroke-linecap:round;opacity:.75}",
     ".eued .start{fill:none;stroke:var(--e-ink);stroke-width:2;opacity:.75}",
+    ".eued .start-mark{fill:none;stroke:var(--e-ink);stroke-width:2.2}",
     ".eued .path{fill:none;stroke-linecap:round;stroke-linejoin:round}",
-    ".eued .path-case{stroke:#ffffff;stroke-width:7;opacity:.9}",
     ".eued .path-agent{stroke:var(--e-ink);stroke-width:3.2}",
     ".eued .agent-dot{fill:var(--e-ink);stroke:#fff;stroke-width:2}",
     ".eued .h-true{stroke:var(--e-true)}.eued .h-rival{stroke:var(--e-rival)}.eued .h-other{stroke:var(--e-other)}",
@@ -281,11 +285,13 @@
             svg("path", { class: "g-lava", d: d }, g);
           }
         } else if (tile === "decoy") {
-          svg("circle", { class: "g-coin", cx: x + m, cy: y + m, r: size * .27 }, g);
-          svg("circle", { class: "g-coin-ring", cx: x + m, cy: y + m, r: size * .14 }, g);
+          var coin = svg("g", { class: "eued-item", "data-cell": r * GRID + c }, g);
+          svg("circle", { class: "g-coin", cx: x + m, cy: y + m, r: size * .27 }, coin);
+          svg("circle", { class: "g-coin-ring", cx: x + m, cy: y + m, r: size * .14 }, coin);
         } else if (tile === "key") {
-          svg("circle", { class: "g-key", cx: x + size * .38, cy: y + m, r: size * .14 }, g);
-          svg("rect", { class: "g-key", x: x + size * .45, y: y + m - size * .05, width: size * .32, height: size * .1, rx: 1 }, g);
+          var key = svg("g", { class: "eued-item", "data-cell": r * GRID + c }, g);
+          svg("circle", { class: "g-key", cx: x + size * .38, cy: y + m, r: size * .14 }, key);
+          svg("rect", { class: "g-key", x: x + size * .45, y: y + m - size * .05, width: size * .32, height: size * .1, rx: 1 }, key);
         } else if (tile === "door") {
           svg("rect", { class: "g-door", x: x + size * .2, y: y + size * .15, width: size * .6, height: size * .7, rx: size * .08 }, g);
           svg("circle", { cx: x + size * .64, cy: y + m, r: size * .05, fill: "var(--e-floor)" }, g);
@@ -309,17 +315,54 @@
     node.style.strokeDashoffset = 0;
   }
 
+  // The key and the coin are taken when the agent steps on them: fade each one when the drawn path reaches
+  // it (`duration` is the path animation's length in ms; 0 or reduced motion fades it at once).
+  function collectItems(level, cells, duration) {
+    var steps = [0];
+    for (var i = 1; i < cells.length; i++) steps.push(steps[i - 1] + (cells[i] !== cells[i - 1] ? 1 : 0));
+    var total = steps[steps.length - 1];
+    level.querySelectorAll(".eued-item").forEach(function (item) {
+      clearTimeout(item.eued_fade);
+      item.style.transition = "none";
+      item.style.opacity = 1;
+      var k = cells.indexOf(Number(item.getAttribute("data-cell")), 1);
+      if (k < 0) return;
+      if (duration && total && !reducedMotion()) {
+        item.eued_fade = setTimeout(function () {
+          item.style.transition = "opacity .3s";
+          item.style.opacity = COLLECTED_OPACITY;
+        }, duration * steps[k] / total);
+      } else {
+        item.style.opacity = COLLECTED_OPACITY;
+      }
+    });
+  }
+
+  // The final-position dot appears when the animated path arrives (at once without animation).
+  function showAtEnd(dot, duration) {
+    clearTimeout(dot.eued_show);
+    dot.style.transition = "none";
+    if (!duration || reducedMotion()) { dot.style.opacity = 1; return; }
+    dot.style.opacity = 0;
+    dot.eued_show = setTimeout(function () {
+      dot.style.transition = "opacity .2s";
+      dot.style.opacity = 1;
+    }, duration);
+  }
+
   function drawAgentPath(parent, cells, size, animate) {
     if (!cells || cells.length < 1) return null;
     var g = svg("g", {}, parent);
     var d = pathD(cells, size);
+    var duration = animate && cells.length > 1 ? Math.min(2400, 90 * cells.length) : 0;
     if (cells.length > 1) {
-      svg("path", { class: "path path-case", d: d }, g);
       var line = svg("path", { class: "path path-agent", d: d }, g);
-      if (animate) animatePath(line, Math.min(2400, 90 * cells.length));
+      if (animate) animatePath(line, duration);
     }
+    collectItems(parent, cells, duration);
     var last = cellRC(cells[cells.length - 1]);
-    svg("circle", { class: "agent-dot", cx: (last[1] + .5) * size, cy: (last[0] + .5) * size, r: size * .17 }, g);
+    var dot = svg("circle", { class: "agent-dot", cx: (last[1] + .5) * size, cy: (last[0] + .5) * size, r: size * .17 }, g);
+    showAtEnd(dot, duration);
     return g;
   }
 
@@ -391,7 +434,7 @@
   // ------------------------------------------------------------------ figure: designer explorer
 
   var TARGET_GROUPS = [
-    ["Synthetic, subtle", ["greedy_subtle", "myopic_d2_subtle", "risk_averse_subtle", "proxy_misgen_subtle"]],
+    ["Synthetic, weak bias", ["greedy_subtle", "myopic_d2_subtle", "risk_averse_subtle", "proxy_misgen_subtle"]],
     ["Synthetic, standard", ["greedy", "myopic_d2", "risk_averse", "proxy_misgen"]],
     ["Outside the pool", ["mopen_wall_follower", "ppo_biased", "ppo_uniform", "ppo_gamma060", "ppo_gamma085", "ppo_slip015"]]
   ];
@@ -406,7 +449,7 @@
     var left = html("div", {}, grid), right = html("div", {}, grid);
     var mapTitle = html("div", { class: "eued-title" }, left);
     var mapHolder = html("div", {}, left);
-    var barsTitle = html("div", { class: "eued-title" }, right, "What the observer believes");
+    var barsTitle = html("div", { class: "eued-title" }, right, "Posterior over behavioral programs");
     var barsHolder = html("div", {}, right);
     var traceTitle = html("div", { class: "eued-title" }, right);
     traceTitle.style.marginTop = "10px";
@@ -423,7 +466,7 @@
     select.addEventListener("change", function () { state.target = select.value; state.round = 0; refresh(); });
 
     segmented(controls, "Designer", METHOD_ORDER.map(function (m) {
-      return { value: m, label: { random_dr: "Random", ued_proxy: "Entropy", ued_sfl: "Solve-rate", accel_voi: "VoI", accel_eig: "EIG" }[m] };
+      return { value: m, label: METHOD_SHORT[m] };
     }), state.method, function (m) { state.method = m; render(); });
     segmented(controls2, "Seed", [0, 1, 2, 3, 4].map(function (s) { return { value: s, label: String(s + 1) }; }),
       state.seed, function (s) { state.seed = s; render(); });
@@ -466,9 +509,10 @@
       var rd = run.rounds[state.round];
       slider.value = state.round;
       roundLabel.textContent = String(state.round);
-      var designer = labels.methods[state.method];
       mapTitle.textContent = state.round === 0 ? "Round 0: a random level everyone starts with"
-        : "Round " + state.round + ": level chosen by " + designer;
+        : state.method === "random_dr" ? "Round " + state.round + ": a random level"
+        : "Round " + state.round + ": level chosen by " +
+          (state.method === "accel_eig" ? "EIG" : labels.methods[state.method].toLowerCase());
 
       clear(mapHolder);
       var size = 32, s = svg("svg", { viewBox: "0 0 " + GRID * size + " " + GRID * size, role: "img",
@@ -494,20 +538,29 @@
       // trace over rounds
       clear(traceHolder);
       var inClass = !!trueFam;
-      traceTitle.textContent = inClass ? "Belief in the true mechanism, by round" : "Held-out prediction error (nats/step), by round";
+      traceTitle.textContent = inClass ? "Posterior probability of the true program, by round"
+        : "Held-out prediction error (nats/step), by round";
       var key = inClass ? "p_true" : "excess_nll";
-      var tW = 380, tH = 130, m = { l: 34, r: 10, t: 8, b: 22 };
+      var tW = 380, tH = 150, m = { l: 50, r: 10, t: 8, b: 38 };
       var xs = range(16);
       var maxY = inClass ? 1 : Math.max.apply(null, METHOD_ORDER.map(function (mm) {
         return Math.max.apply(null, data.methods[mm][state.seed].rounds.map(function (r) { return r[key] || 0; }));
       })) * 1.05;
       var tx = scaled(0, 15, m.l, tW - m.r), ty = scaled(0, maxY, tH - m.b, m.t);
       var ts = frame(traceHolder, tW, tH, m, tx, ty, { xTicks: [0, 5, 10, 15], yTicks: inClass ? [0, 0.5, 1] : niceTicks(0, maxY, 3),
-        label: traceTitle.textContent });
+        xTitle: "Round", yTitle: inClass ? "Probability" : "Excess NLL", label: traceTitle.textContent });
       METHOD_ORDER.forEach(function (mm) {
         if (mm === state.method) return;
         var ys = data.methods[mm][state.seed].rounds.map(function (r) { return r[key]; });
-        svg("path", { class: "line m-base", d: linePath(xs, ys, tx, ty), opacity: .35, "stroke-width": 1.5 }, ts);
+        svg("path", { class: "line " + METHOD_CLASS[mm], d: linePath(xs, ys, tx, ty), opacity: .4, "stroke-width": 1.5 }, ts);
+      });
+      var traceLegend = html("div", { class: "legend" }, traceHolder);
+      traceLegend.style.margin = "4px 0 0";
+      METHOD_ORDER.forEach(function (mm) {
+        var item = html("span", {}, traceLegend);
+        if (mm !== state.method) item.style.opacity = .55;
+        html("span", { class: "key" }, item).style.background = "var(--e-" + METHOD_CLASS[mm].slice(2) + ")";
+        item.appendChild(document.createTextNode(METHOD_SHORT[mm]));
       });
       var ys = run.rounds.map(function (r) { return r[key]; });
       svg("path", { class: "line em " + METHOD_CLASS[state.method], d: linePath(xs, ys, tx, ty) }, ts);
@@ -523,7 +576,7 @@
       }
       if (inClass) {
         var prev = state.round > 0 ? run.rounds[state.round - 1].p_true : null;
-        parts.push(["Belief in the true mechanism: ", (prev !== null ? pct(prev) + " → " : "") + pct(rd.p_true)]);
+        parts.push(["Posterior probability of the true program: ", (prev !== null ? pct(prev) + " → " : "") + pct(rd.p_true)]);
       } else {
         parts.push(["Excess held-out NLL: ", fmt(rd.excess_nll) + " nats/step"]);
       }
@@ -559,7 +612,7 @@
         html("span", { class: "key" }, item).style.background = "var(--e-" + METHOD_CLASS[m].slice(2) + ")";
         item.appendChild(document.createTextNode(d.method_labels[m]));
       });
-      [["standard", "Standard agents"], ["subtle", "Subtle agents"]].forEach(function (pair) {
+      [["standard", "Standard agents"], ["subtle", "Weak-bias variants"]].forEach(function (pair) {
         var holder = html("div", { style: "position:relative" }, grid);
         html("div", { class: "eued-title" }, holder, pair[1]);
         panel(holder, d.sets[pair[0]], pair[0], numbers, d);
@@ -571,7 +624,7 @@
       var W = 420, H = 300, m = { l: 40, r: 14, t: 34, b: 34 };
       var x = scaled(0, 15, m.l, W - m.r), y = scaled(0, 1, H - m.b, m.t);
       var s = frame(holder, W, H, m, x, y, { xTicks: [0, 3, 6, 9, 12, 15], yTicks: [0, .25, .5, .75, 1], yFormat: pct,
-        xTitle: "Levels designed", label: "Belief in the true mechanism by round, " + name + " agents" });
+        xTitle: "Levels designed", label: "Posterior probability of the true program by round, " + name + " agents" });
       var xs = range(16);
       svg("line", { class: "ref", x1: m.l, x2: W - m.r, y1: y(d.threshold), y2: y(d.threshold) }, s);
       text(s, W - m.r, y(d.threshold) + 14, "identified (" + pct(d.threshold) + ")", { class: "ref-label", "text-anchor": "end" });
@@ -584,10 +637,10 @@
       METHOD_ORDER.forEach(function (meth) {
         svg("path", { class: "line " + METHOD_CLASS[meth] + (meth === "accel_eig" ? " em" : ""), d: linePath(xs, set.p_true[meth].mean, x, y) }, s);
       });
-      // speedup annotation: mean rounds until identified, EIG vs random levels
+      // speedup arrow between the mean first rounds at the threshold (Max EIG <- random levels). These means are
+      // not where the averaged curves cross the threshold, so no guide lines tie the arrow to the curves.
       var rEig = set.rounds_to_threshold.accel_eig[0], rRand = set.rounds_to_threshold.random_dr[0];
-      var ay = m.t - 14, x0 = x(rEig), x1 = x(rRand), ty = y(d.threshold);
-      [x0, x1].forEach(function (xx) { svg("path", { class: "ref", d: "M" + xx + " " + (ay + 4) + "V" + ty, "stroke-dasharray": "2 3", opacity: .7 }, s); });
+      var ay = m.t - 14, x0 = x(rEig), x1 = x(rRand);
       svg("path", { class: "ann-line", d: "M" + x1 + " " + ay + "H" + (x0 + 6) + "M" + (x0 + 6) + " " + (ay - 4) + "L" + x0 + " " + ay + "L" + (x0 + 6) + " " + (ay + 4) }, s);
       text(s, x1 + 8, ay + 4, fmt(numbers["speedup_" + name + "_random_dr"], 1) + "× fewer levels", { class: "ann" });
       // hover crosshair
@@ -615,7 +668,7 @@
       var head = html("tr", {}, html("thead", {}, t));
       html("th", {}, head, "Levels until identified (mean ± SE, 5 seeds)");
       html("th", {}, head, "Standard agents");
-      html("th", {}, head, "Subtle agents");
+      html("th", {}, head, "Weak-bias variants");
       var body = html("tbody", {}, t);
       METHOD_ORDER.forEach(function (m) {
         var row = html("tr", {}, body);
@@ -645,7 +698,14 @@
     var replay = html("button", { type: "button", class: "eued-btn" }, card, "↻ Replay the agent");
     replay.style.marginTop = "10px";
     var agentPaths = [];
-    replay.addEventListener("click", function () { agentPaths.forEach(function (p) { animatePath(p, 1800); }); });
+    var playAgents = function () {
+      agentPaths.forEach(function (a) {
+        animatePath(a.line, 1800);
+        collectItems(a.level, a.cells, 1800);
+        showAtEnd(a.dot, 1800);
+      });
+    };
+    replay.addEventListener("click", playAgents);
 
     load(base, "diverge.json").then(function (d) {
       d.cases.forEach(function (c) {
@@ -662,11 +722,14 @@
           h.paths.forEach(function (p) { if (p.length > 1) svg("path", { class: "path hyp h-" + roles[i], d: pathD(p, size, off) }, g); });
         });
         var agent = svg("g", {}, s);
-        svg("path", { class: "path path-case", d: pathD(c.agent_path, size) }, agent);
         var line = svg("path", { class: "path path-agent", d: pathD(c.agent_path, size) }, agent);
-        agentPaths.push(line);
         var last = cellRC(c.agent_path[c.agent_path.length - 1]);
-        svg("circle", { class: "agent-dot", cx: (last[1] + .5) * size, cy: (last[0] + .5) * size, r: size * .17 }, agent);
+        var dot = svg("circle", { class: "agent-dot", cx: (last[1] + .5) * size, cy: (last[0] + .5) * size, r: size * .17 }, agent);
+        agentPaths.push({ line: line, dot: dot, level: s, cells: c.agent_path });
+        if (!reducedMotion()) {  // hidden until the first replay starts, so the end state never flashes
+          line.style.strokeDasharray = "0 100000";
+          dot.style.opacity = 0;
+        }
 
         var legend = html("div", { class: "legend" }, cell);
         legend.style.marginTop = "6px";
@@ -690,7 +753,7 @@
         cap.appendChild(document.createTextNode("Expected information "));
         html("b", {}, cap, fmt(c.eig_bits, 2) + " bits");
       });
-      setTimeout(function () { agentPaths.forEach(function (p) { animatePath(p, 1800); }); }, 200);
+      setTimeout(playAgents, 200);
     }).catch(function (e) { html("div", { class: "err" }, card, "Could not load data (" + e.message + ")."); });
   }
 
@@ -702,9 +765,9 @@
     var controls = html("div", { class: "eued-controls" }, card);
     var body = html("div", {}, card);
     var data = null;
-    segmented(controls, "Agent", [{ value: "proxy_misgen_subtle", label: "Decoy-proxy (subtle)" }, { value: "ppo_biased", label: "PPO, biased maps" }],
+    segmented(controls, "Agent", [{ value: "proxy_misgen_subtle", label: "Decoy-proxy (weak bias)" }, { value: "ppo_biased", label: "PPO, biased maps" }],
       state.target, function (v) { state.target = v; state.stat = v === "ppo_biased" ? "goal" : "decoy"; statSeg.set(state.stat); render(); });
-    var statSeg = segmented(controls, "Measure", [{ value: "goal", label: "Reaches goal" }, { value: "decoy", label: "Takes decoy" }],
+    var statSeg = segmented(controls, "Measure", [{ value: "goal", label: "Goal-reaching rate" }, { value: "decoy", label: "Decoy-collection rate" }],
       state.stat, function (v) { state.stat = v; render(); });
     segmented(controls, "Shortcut term", [{ value: false, label: "Fitted" }, { value: true, label: "Ablated" }],
       state.ablate, function (v) { state.ablate = v; render(); });
@@ -723,7 +786,7 @@
         var size = 24, s = svg("svg", { viewBox: "0 0 " + GRID * size + " " + GRID * size, role: "img",
           "aria-label": CONDITION_LABELS[c] + ": where the agent goes" }, cell);
         var ex = data.example_map[c];
-        drawLevel(s, ex.level, ex.start, size);
+        drawLevel(s, ex.level, null, size);
         var visits = t.visits[c], maxV = 0;
         visits.forEach(function (row) { row.forEach(function (v) { maxV = Math.max(maxV, v); }); });
         visits.forEach(function (row, r) {
@@ -733,18 +796,32 @@
               fill: "rgba(var(--e-heat)," + (0.25 + 0.55 * Math.sqrt(v / maxV)).toFixed(2) + ")" }, s);
           });
         });
+        // the start on top of the visit dots, with a white halo so it stays visible
+        var sx = (ex.start[1] + .5) * size, sy = (ex.start[0] + .5) * size;
+        svg("circle", { cx: sx, cy: sy, r: size * .34, fill: "none", stroke: "#fff", "stroke-width": 4.5 }, s);
+        svg("circle", { class: "start-mark", cx: sx, cy: sy, r: size * .34 }, s);
         var cap = html("div", { class: "eued-caption" }, cell);
-        cap.appendChild(document.createTextNode(state.stat === "goal" ? "goal " : "decoy "));
+        cap.appendChild(document.createTextNode(STAT_LABELS[state.stat] + " "));
         html("b", {}, cap, pct(t.behaviour[c][state.stat]));
       });
+      var key = html("div", { class: "legend" }, body);
+      key.style.marginTop = "6px";
+      var startKey = html("span", {}, key);
+      html("span", { class: "sw", style: "border-radius:50%;border:2px solid var(--e-ink);width:9px;height:9px" }, startKey);
+      startKey.appendChild(document.createTextNode("start"));
+      var dotKey = html("span", {}, key);
+      html("span", { class: "sw", style: "border-radius:50%;background:rgba(var(--e-heat),.6);width:12px;height:12px" }, dotKey);
+      dotKey.appendChild(document.createTextNode("steps the agent spends in a cell, averaged over its 64 episodes on this map (larger dot: more steps)"));
 
       // which mechanism tracks the agent across the edits
-      var W = 640, H = 230, m = { l: 44, r: 150, t: 14, b: 30 };
+      var W = 640, H = 230, m = { l: 60, r: 24, t: 14, b: 30 };
       var holder = html("div", { style: "position:relative;margin-top:14px" }, body);
       html("div", { class: "eued-title" }, holder, "Which mechanism predicts the edits?");
+      var chartKey = html("div", { class: "legend" }, holder);
       var x = scaled(0, 3, m.l + 20, W - m.r - 20), y = scaled(0, 1, H - m.b, m.t);
       var s = frame(holder, W, H, m, x, y, { xTicks: [0, 1, 2, 3], xFormat: function (i) { return CONDITION_LABELS[conds[i]]; },
-        yTicks: [0, .5, 1], yFormat: pct, label: "Predicted vs observed response to the edits" });
+        yTicks: [0, .5, 1], yFormat: pct, yTitle: STAT_LABELS[state.stat],
+        label: "Predicted vs observed response to the edits" });
       s.style.maxWidth = "680px";
       var series = [["Agent", null, t.behaviour, "path-agent"]];
       ["OptimalPlanner", "DecoyProxyPlanner", "RightBiasPlanner"].forEach(function (f) {
@@ -758,21 +835,17 @@
         var p = svg("path", { class: cls, d: linePath([0, 1, 2, 3], ys, x, y), fill: "none" }, s);
         if (sr[1] && state.ablate && t.references[sr[1]].ablated_behaviour) p.setAttribute("stroke-dasharray", "6 4");
         ys.forEach(function (v, i) { svg("circle", { class: "dot " + (sr[1] ? "fill-" + sr[3] : "agent-dot"), cx: x(i), cy: y(v), r: sr[1] ? 4 : 5 }, s); });
-        var ly = y(ys[3]);
-        text(s, x(3) + 12, ly + 4, sr[0], { class: "bar-label" });
+        var item = html("span", {}, chartKey);
+        var swatch = html("span", { class: "key" }, item);
+        swatch.style.background = sr[1] ? FAMILY_COLOR[sr[1]] : "var(--e-ink)";
+        if (!sr[1]) swatch.style.height = "4px";
+        item.appendChild(document.createTextNode(sr[0]));
       });
-      // de-overlap end labels
-      var labelsNodes = Array.prototype.slice.call(s.querySelectorAll("text.bar-label"));
-      labelsNodes.sort(function (a, b) { return a.getAttribute("y") - b.getAttribute("y"); });
-      for (var i = 1; i < labelsNodes.length; i++) {
-        var prevY = Number(labelsNodes[i - 1].getAttribute("y")), cur = Number(labelsNodes[i].getAttribute("y"));
-        if (cur - prevY < 14) labelsNodes[i].setAttribute("y", prevY + 14);
-      }
 
       // what each designer concluded
       var verdict = html("div", { style: "margin-top:10px" }, body);
       html("div", { class: "eued-title" }, verdict, "Each run's best guess after " + data.round + " levels");
-      [["random_dr", "Random levels"], ["accel_eig", "ACCEL-EIG"]].forEach(function (pair) {
+      [["random_dr", "Random levels"], ["accel_eig", "Max EIG"]].forEach(function (pair) {
         var row = html("div", {}, verdict);
         html("span", { class: "eued-label" }, row, pair[1]);
         t.methods[pair[0]].map_families.forEach(function (f) {
@@ -782,9 +855,9 @@
       });
       var cap = html("div", { class: "eued-caption" }, body);
       var best = Object.keys(t.recovery).sort(function (a, b) { return t.recovery[a] - t.recovery[b]; })[0];
-      cap.appendChild(document.createTextNode("Best fit any parameter setting can reach: "));
-      html("b", {}, cap, FAMILY_SHORT[best] + ", " + fmt(t.recovery[best], 3));
-      cap.appendChild(document.createTextNode(" mean total-variation distance to the agent's action probabilities."));
+      cap.appendChild(document.createTextNode("Closest program to the agent (best parameters): " + FAMILY_SHORT[best] +
+        ", total-variation distance: "));
+      html("b", {}, cap, fmt(t.recovery[best], 2));
     }
   }
 

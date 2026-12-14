@@ -197,6 +197,19 @@ a:hover {
 }
 
 /* ---------------------------------------------------------------------------
+ * Blog posts: wider page
+ *
+ * The site-wide container is `max_width` (900px). On a post the TOC sidebar
+ * takes a quarter of that, leaving a narrow text column, so widen the whole
+ * page (navbar, content, footer) on post pages only. `article.post-content`
+ * is rendered only by the post layout.
+ * ------------------------------------------------------------------------- */
+
+body:has(article.post-content) .container {
+  max-width: 1200px;
+}
+
+/* ---------------------------------------------------------------------------
  * Home: hero
  * ------------------------------------------------------------------------- */
 
